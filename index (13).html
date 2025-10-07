@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala de Sinais Aviator</title>
+  <style>
+    body {
+      background: linear-gradient(180deg, #0a0f2c, #1b1b3a);
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #00ffff;
+      margin-bottom: 10px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: bold;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn-placard {
+      background: linear-gradient(90deg, #ff6600, #ff3300);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(90deg, #25D366, #128C7E);
+    }
+
+    .btn:hover {
+      opacity: 0.8;
+    }
+
+    .sinais {
+      margin-top: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .sinal {
+      background: rgba(0, 0, 0, 0.5);
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    .azul { color: #1e90ff; }
+    .roxo { color: #a020f0; }
+    .rosa { color: #ff66cc; }
+
+    .ganho {
+      margin-top: 20px;
+      background: #141428;
+      border: 1px solid #00ffff;
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .ganho:hover {
+      background: #00ffff;
+      color: #000;
+    }
+
+    .contador {
+      margin-top: 10px;
+      color: #00ffff;
+      font-weight: bold;
+    }
+
+    /* POPUP */
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .popup-content {
+      background: linear-gradient(180deg, #101433, #1b1b3a);
+      border-radius: 15px;
+      padding: 25px;
+      width: 90%;
+      max-width: 400px;
+      text-align: left;
+      box-shadow: 0 0 15px rgba(0,255,255,0.3);
+      animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+
+    .popup-content h3 {
+      color: #00ffff;
+      margin-bottom: 10px;
+    }
+
+    .popup-content p {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .popup button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #00ffff;
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .popup button:hover {
+      background: #00ccff;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🚀 Sala de Sinais Aviator</h1>
+  <p id="online">Sinais automáticos 24/7 • Atualização a cada 1 minuto</p>
+  <div class="contador" id="contador">Próximo sinal em 60s</div>
+
+  <div class="buttons">
+    <a href="https://media1.placard.co.mz/redirect.aspx?pid=2229&bid=1514" target="_blank" class="btn btn-placard">🔥 Criar Conta</a>
+    <a href="https://wa.me/qr/6N7453FIRKGAI1" target="_blank" class="btn btn-whatsapp">💬 Grupo VIP</a>
+  </div>
+
+  <div class="sinais">
+    <h2>📊 Entradas Confirmadas</h2>
+    <div id="lista-sinais"></div>
+  </div>
+
+  <div class="ganho" onclick="window.location.href='https://media1.placard.co.mz/redirect.aspx?pid=2229&bid=1514'">
+    🔥 Em demonstração: <b>Fernando</b> entrou com <b>3871,00 MT</b> e saiu com <b>7238,77 MT</b> — 1.87X <br>
+    👉 Clique aqui para começar a ganhar!
+  </div>
+
+  <!-- POPUP -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h3>📢 Caro jogador</h3>
+      <p>Para garantir acesso total aos sinais, crie sua conta na plataforma recomendada.<br>
+      Se já possui, aguarde os sinais abaixo.</p>
+      <button onclick="fecharPopup()">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    const lista = document.getElementById('lista-sinais');
+    const contadorEl = document.getElementById('contador');
+    let tempo = 60;
+
+    const cores = [
+      {nome: 'Azul', classe: 'azul', emoji: '💙', min: 1.00, max: 1.99},
+      {nome: 'Roxo', classe: 'roxo', emoji: '💜', min: 2.00, max: 9.99},
+      {nome: 'Rosa', classe: 'rosa', emoji: '🌸', min: 10.00, max: 100.00}
+    ];
+
+    function gerarSinal() {
+      const agora = new Date();
+      const hora = agora.toTimeString().split(' ')[0];
+      const cor = cores[Math.floor(Math.random() * cores.length)];
+      const multiplicador = (Math.random() * (cor.max - cor.min) + cor.min).toFixed(2);
+
+      const sinal = document.createElement('div');
+      sinal.className = `sinal ${cor.classe}`;
+      sinal.textContent = `🕓 ${hora} — ${cor.nome} • ${multiplicador}X`;
+
+      lista.prepend(sinal);
+      if (lista.children.length > 6) lista.removeChild(lista.lastChild);
+    }
+
+    function atualizarContador() {
+      contadorEl.textContent = `Próximo sinal em ${tempo}s`;
+      tempo--;
+      if (tempo < 0) {
+        tempo = 60;
+        gerarSinal();
+      }
+    }
+
+    gerarSinal();
+    setInterval(atualizarContador, 1000);
+
+    // POPUP LOGIC
+    function fecharPopup() {
+      document.getElementById('popup').style.display = 'none';
+      localStorage.setItem('popupShown', 'true');
+    }
+
+    window.onload = () => {
+      if (!localStorage.getItem('popupShown')) {
+        document.getElementById('popup').style.display = 'flex';
+      } else {
+        document.getElementById('popup').style.display = 'none';
+      }
+    };
+  </script>
+
+</body>
+</html>
